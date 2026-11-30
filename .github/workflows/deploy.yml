@@ -1,0 +1,49 @@
+name: Deploy to prod
+
+# Runs when a pull request is merged into main (or when started by hand on main).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# never run two prod deployments at the same time
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: prod # gives access to the environment secrets
+    env:
+      # the service principal signs in with its Entra ID client secret
+      DATABRICKS_AUTH_TYPE: azure-client-secret
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.0 # the bundle builds the wheel with uv
+
+      - uses: databricks/setup-cli@v1.22.1
+        with:
+          version: "1.22.1"
+
+      - name: Validate bundle
+        run: databricks bundle validate -t prod
+
+      - name: Show planned changes
+        run: databricks bundle plan -t prod
+
+      # No --auto-approve: a change that would delete or recreate protected things stops the run.
+      - name: Deploy bundle
+        run: databricks bundle deploy -t prod

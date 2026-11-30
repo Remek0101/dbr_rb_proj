@@ -45,11 +45,10 @@ targets:
     workspace:
       host: https://adb-7405615459737775.15.azuredatabricks.net/
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
-      profile: RB_PROD
     variables:
       catalog: dbx_rb_projects_prod
       storage_account_path: abfss://rb-proj-prod@stgrbprojectsprod.dfs.core.windows.net/
       storage_credential: cred_rb_proj_prod
     permissions:
       - service_principal_name: f62425da-9fb0-4877-b6b8-5484aa45ec8e
-        level: CAN_RUN
+        level: CAN_MANAGE
