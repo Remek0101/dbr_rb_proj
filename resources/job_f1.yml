@@ -1,0 +1,54 @@
+resources:
+  jobs:
+    f1_medallion:
+      name: f1_medallion
+      max_concurrent_runs: 1
+      parameters:
+        # follows the target: dev and prod set the catalog variable in databricks.yml
+        - name: catalog
+          default: ${var.catalog}
+        # empty = next landing folder after the last logged run; fill in to load one specific date
+        - name: run_date_override
+          default: ""
+      job_clusters:
+        - job_cluster_key: single_node
+          new_cluster: ${var.ds3_v2_sn}
+      tasks:
+        - task_key: next_run_date
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../notebooks/F1project/90_next_run_date.py
+        - task_key: bronze
+          depends_on:
+            - task_key: next_run_date
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../notebooks/F1project/00_bronze.py
+            base_parameters:
+              run_date: "{{tasks.next_run_date.values.run_date}}"
+          libraries:
+            - whl: ../dist/*.whl
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../notebooks/F1project/01_silver.py
+          libraries:
+            - whl: ../dist/*.whl
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../notebooks/F1project/02_gold.py
+          libraries:
+            - whl: ../dist/*.whl
+        - task_key: log_run
+          depends_on:
+            - task_key: gold
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../notebooks/F1project/91_log_run.py
+            base_parameters:
+              run_date: "{{tasks.next_run_date.values.run_date}}"

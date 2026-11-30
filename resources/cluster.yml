@@ -1,0 +1,35 @@
+resources:
+  clusters:
+    single_node_cluster:
+      cluster_name: rb_proj_single_node
+      spark_version: 15.4.x-scala2.12
+      spark_conf:
+        spark.master: "local[*, 4]"
+        spark.databricks.cluster.profile: singleNode
+      azure_attributes:
+        first_on_demand: 1
+        availability: SPOT_WITH_FALLBACK_AZURE
+        spot_bid_max_price: -1
+      node_type_id: Standard_D4s_v3
+      driver_node_type_id: Standard_D4s_v3
+      custom_tags:
+        ResourceClass: SingleNode
+      enable_elastic_disk: true
+      data_security_mode: DATA_SECURITY_MODE_AUTO
+      runtime_engine: STANDARD
+      num_workers: 0
+      autotermination_minutes: 10
+
+targets:
+  prod:
+    resources:
+      clusters:
+        single_node_cluster:
+          node_type_id: Standard_D8s_v3
+          driver_node_type_id: Standard_D8s_v3
+          autotermination_minutes: 30
+          azure_attributes:
+            availability: ON_DEMAND_AZURE
+          custom_tags:
+            ResourceClass: SingleNode
+            Environment: prod

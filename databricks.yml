@@ -1,0 +1,55 @@
+# This is a Declarative Automation Bundle definition for dbr_rb_proj.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: dbr_rb_proj
+  uuid: 9e8d46bc-8f71-45f2-b2a4-1f2079fed218
+
+include:
+  - resources/*.yml
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel --clear
+
+# Variable declarations. These variables are assigned in the dev/prod targets below.
+variables:
+  catalog:
+    description: The catalog to use
+  storage_credential:
+    description: The storage credential to use
+  storage_account_path:
+    description: Root abfss path of the container
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    # See also https://docs.databricks.com/dev-tools/bundles/deployment-modes.html.
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405618595207932.12.azuredatabricks.net
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+      profile: RB_DEV
+    variables:
+      catalog: dbx_rb_projects_non_prod
+      storage_account_path: abfss://rb-proj-non-prod@stgrbprojectsnonprod.dfs.core.windows.net/
+      storage_credential: cred_rb_proj_non_prod
+    presets:
+      artifacts_dynamic_version: true
+
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405617289997499.19.azuredatabricks.net
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+      profile: RB_PROD
+    variables:
+      catalog: dbx_rb_projects_prod
+      storage_account_path: abfss://rb-proj-prod@stgrbprojectsprod.dfs.core.windows.net/
+      storage_credential: cred_rb_proj_prod
+    permissions:
+      - user_name: remigiusz.be@gmail.com
+        level: CAN_MANAGE

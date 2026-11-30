@@ -1,0 +1,19 @@
+resources:
+  external_locations:
+    el_rb_proj:
+      name: el_${var.catalog}
+      url: ${var.storage_account_path}
+      credential_name: ${var.storage_credential}
+      comment: External location for rb_proj
+      enable_file_events: false
+      lifecycle:
+        prevent_destroy: true
+      grants:
+        - principal: remigiusz.be@gmail.com     
+          privileges:
+            - BROWSE
+            - READ_FILES               
+            - WRITE_FILES             
+            - CREATE_EXTERNAL_TABLE    
+            - CREATE_EXTERNAL_VOLUME   
+            - CREATE_MANAGED_STORAGE   

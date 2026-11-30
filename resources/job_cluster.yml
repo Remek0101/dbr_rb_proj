@@ -1,0 +1,22 @@
+variables:
+  ds3_v2_sn:
+    description: Single-node cluster, Standard_D4s_v3 (4 cores, 16 GB)
+    type: complex
+    default:
+      cluster_name: ""
+      spark_version: 15.4.x-scala2.12
+      spark_conf:
+        spark.master: "local[*, 4]"
+        spark.databricks.cluster.profile: singleNode
+      azure_attributes:
+        first_on_demand: 1
+        availability: SPOT_WITH_FALLBACK_AZURE
+        spot_bid_max_price: -1
+      node_type_id: Standard_D4s_v3
+      driver_node_type_id: Standard_D4s_v3
+      custom_tags:
+        ResourceClass: SingleNode
+      enable_elastic_disk: true
+      data_security_mode: DATA_SECURITY_MODE_AUTO
+      runtime_engine: STANDARD
+      num_workers: 0
