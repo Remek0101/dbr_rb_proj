@@ -8,12 +8,11 @@ resources:
       enable_file_events: false
       lifecycle:
         prevent_destroy: true
+      # without a grant only the owner (the deploying identity) and metastore admins see the location
       grants:
-        - principal: remigiusz.be@gmail.com     
+        - principal: remigiusz.be@gmail.com
           privileges:
             - BROWSE
-            - READ_FILES               
-            - WRITE_FILES             
-            - CREATE_EXTERNAL_TABLE    
-            - CREATE_EXTERNAL_VOLUME   
-            - CREATE_MANAGED_STORAGE   
+            - READ_FILES
+            - WRITE_FILES
+            - CREATE_MANAGED_STORAGE
